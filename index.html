@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoTrack AZ — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1F33; --ink-soft:#12243B;
+    --bg:#F5F6F8; --card:#FFFFFF;
+    --border:#E7E9ED; --border-soft:#EEF0F3;
+    --txt:#16202E; --txt-2:#697586; --txt-3:#9AA3B0;
+    --em:#0E9F6E; --em-dk:#0A7C57; --em-bg:#E6F5EF;
+    --blue:#2563EB; --blue-dk:#1D4FB8; --blue-bg:#E8F0FE;
+    --amber:#C2710B; --amber-dk:#8A5208; --amber-bg:#FCF1E0;
+    --red:#D23B3B; --red-dk:#9F2A2A; --red-bg:#FBEAEA;
+    --violet:#6D34D6;
+    --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(16,32,51,.04),0 4px 16px rgba(16,32,51,.05);
+    --shadow-lg:0 8px 30px rgba(16,32,51,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+    background:var(--bg);color:var(--txt);
+    -webkit-font-smoothing:antialiased;font-size:14px;line-height:1.55;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;font-feature-settings:"tnum"}
+  .app{display:flex;min-height:100vh}
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar{
+    width:248px;background:var(--ink);color:#C8D2E0;flex-shrink:0;
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+  }
+  .brand{padding:22px 22px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--em);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-mark svg{width:19px;height:19px;stroke:#fff}
+  .brand-name{font-weight:600;font-size:16px;color:#fff;letter-spacing:-.2px}
+  .brand-name span{color:var(--em)}
+  .brand-sub{font-size:11px;color:#7E8BA0;margin-top:1px}
+  .nav{padding:14px 12px;flex:1}
+  .nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#5E6B82;padding:8px 12px 6px;font-weight:600}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;
+    color:#B4BFD0;cursor:pointer;font-size:13.5px;font-weight:500;margin-bottom:2px;
+    border-left:3px solid transparent;transition:background .15s,color .15s;
+  }
+  .nav-item svg{width:18px;height:18px;stroke:currentColor;flex-shrink:0;opacity:.85}
+  .nav-item:hover{background:rgba(255,255,255,.05);color:#E4EAF2}
+  .nav-item.active{background:rgba(14,159,110,.13);color:#fff;border-left-color:var(--em)}
+  .nav-item.active svg{opacity:1;stroke:var(--em)}
+  .nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;font-family:'IBM Plex Mono'}
+  .side-foot{padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .company-chip{display:flex;align-items:center;gap:10px;padding:9px 11px;background:rgba(255,255,255,.04);border-radius:10px}
+  .company-logo{width:30px;height:30px;border-radius:8px;background:#1C3148;display:flex;align-items:center;justify-content:center;font-weight:600;color:#8FE3C2;font-size:13px}
+  .company-meta b{display:block;color:#E4EAF2;font-size:12.5px;font-weight:600}
+  .company-meta span{font-size:11px;color:#7E8BA0}
+
+  /* ── MAIN ────────────────────────────────── */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    background:rgba(245,246,248,.85);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);padding:16px 30px;
+    display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;
+  }
+  .topbar h1{font-size:19px;font-weight:600;letter-spacing:-.3px;color:var(--ink-soft)}
+  .topbar .crumb{font-size:12.5px;color:var(--txt-3);font-weight:500}
+  .demo-pill{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--amber-bg);color:var(--amber-dk);font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:8px}
+  .demo-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+  .topbar-user{display:flex;align-items:center;gap:9px;padding-left:6px}
+  .topbar-user .ava{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+  .content{padding:26px 30px 60px;max-width:1180px;width:100%}
+  .view{display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ── GENERIC ─────────────────────────────── */
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:30px 0 14px}
+  .sec-head:first-child{margin-top:4px}
+  .sec-head h2{font-size:16px;font-weight:600;color:var(--ink-soft);letter-spacing:-.2px}
+  .sec-head p{font-size:12.5px;color:var(--txt-2);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:7px;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+  .p-em{background:var(--em-bg);color:var(--em-dk)} .p-blue{background:var(--blue-bg);color:var(--blue-dk)}
+  .p-amber{background:var(--amber-bg);color:var(--amber-dk)} .p-red{background:var(--red-bg);color:var(--red-dk)}
+  .p-gray{background:#EEF0F3;color:var(--txt-2)}
+  .p-em::before{display:none} .pill.dot::before{display:inline-block}
+
+  /* ── METRICS ─────────────────────────────── */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .metric{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:17px 18px;box-shadow:var(--shadow)}
+  .metric .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:13px}
+  .metric .ico svg{width:18px;height:18px}
+  .metric .lbl{font-size:12px;color:var(--txt-2);font-weight:500}
+  .metric .val{font-size:25px;font-weight:600;color:var(--ink-soft);letter-spacing:-.6px;margin-top:3px;font-family:'IBM Plex Mono'}
+  .metric .sub{font-size:11.5px;color:var(--txt-3);margin-top:4px;display:flex;align-items:center;gap:4px}
+  .ico-em{background:var(--em-bg)} .ico-em svg{stroke:var(--em-dk)}
+  .ico-blue{background:var(--blue-bg)} .ico-blue svg{stroke:var(--blue-dk)}
+  .ico-amber{background:var(--amber-bg)} .ico-amber svg{stroke:var(--amber-dk)}
+  .ico-violet{background:#EDE9FE} .ico-violet svg{stroke:#5B34D6}
+
+  /* ── GROUP CARDS (dashboard) ─────────────── */
+  .group-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .gcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .18s,transform .18s,border-color .18s}
+  .gcard:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color:#D6DAE0}
+  .gcard .gtop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .gcard h3{font-size:15px;font-weight:600;color:var(--ink-soft);letter-spacing:-.2px}
+  .gcard .route{font-size:11.5px;color:var(--txt-2);margin-top:3px;display:flex;align-items:center;gap:5px}
+  .gcard .route svg{width:13px;height:13px;stroke:var(--txt-3)}
+  .gbar{height:6px;background:#EEF0F3;border-radius:6px;overflow:hidden;margin:14px 0 8px}
+  .gbar i{display:block;height:100%;border-radius:6px;background:var(--em)}
+  .gcard .gfoot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--txt-2)}
+  .gcard .gfoot b{color:var(--ink-soft);font-weight:600}
+  .ava-stack{display:flex;align-items:center}
+  .ava-stack .a{width:26px;height:26px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;margin-left:-7px;color:#fff}
+  .ava-stack .a:first-child{margin-left:0}
+  .ava-stack .more{background:#EEF0F3;color:var(--txt-2)}
+
+  /* ── ACTIVITY FEED ───────────────────────── */
+  .feed{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .feed-row{display:flex;gap:13px;padding:14px 18px;border-bottom:1px solid var(--border-soft)}
+  .feed-row:last-child{border-bottom:none}
+  .feed-dot{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .feed-dot svg{width:16px;height:16px}
+  .feed-txt{flex:1;font-size:13px}
+  .feed-txt b{font-weight:600;color:var(--ink-soft)}
+  .feed-time{font-size:11.5px;color:var(--txt-3);white-space:nowrap;font-family:'IBM Plex Mono'}
+
+  /* ── PIPELINE TRACKER ────────────────────── */
+  .tracker{display:flex;align-items:flex-start;padding:6px 0 2px}
+  .tstep{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:96px;text-align:center}
+  .tdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:#fff;border:2px solid var(--border);color:var(--txt-3);z-index:1;position:relative}
+  .tdot svg{width:15px;height:15px;stroke:#fff;stroke-width:2.5}
+  .tdot.done{background:var(--em);border-color:var(--em)}
+  .tdot.active{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-bg)}
+  .tlbl{font-size:11px;margin-top:7px;color:var(--txt-2);font-weight:500;line-height:1.3}
+  .tlbl.active{color:var(--blue-dk);font-weight:600}
+  .tlbl.done{color:var(--em-dk)}
+  .tline{flex:1;height:2px;background:var(--border);margin-top:14px;min-width:14px}
+  .tline.done{background:var(--em)}
+
+  /* ── ORDER TABLE ─────────────────────────── */
+  .otable{width:100%;border-collapse:collapse}
+  .otable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--txt-3);font-weight:600;padding:0 14px 10px}
+  .otable td{padding:13px 14px;border-top:1px solid var(--border-soft);font-size:13px;vertical-align:middle}
+  .orow{cursor:pointer;transition:background .14s}
+  .orow:hover{background:#FAFBFC}
+  .orow.sel{background:var(--em-bg)}
+  .cust{display:flex;align-items:center;gap:10px}
+  .cust .ava{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;color:#fff;flex-shrink:0}
+  .cust b{font-weight:600;color:var(--ink-soft);display:block;font-size:13px}
+  .cust span{font-size:11.5px;color:var(--txt-2)}
+  .car-cell b{font-weight:600;color:var(--ink-soft);display:block}
+  .car-cell span{font-size:11.5px;color:var(--txt-2)}
+
+  /* ── DETAIL PANEL ────────────────────────── */
+  .detail{margin-top:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .detail-hd{padding:18px 22px;border-bottom:1px solid var(--border-soft);display:flex;align-items:flex-start;justify-content:space-between;background:linear-gradient(180deg,#FBFCFD,#fff)}
+  .detail-hd h3{font-size:16px;font-weight:600;color:var(--ink-soft)}
+  .detail-hd .meta{font-size:12px;color:var(--txt-2);margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
+  .detail-hd .meta span b{color:var(--txt);font-weight:600}
+  .detail-body{padding:20px 22px}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
+  .dsub{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-3);font-weight:600;margin-bottom:11px}
+  .drow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border-soft);font-size:13px}
+  .drow:last-child{border-bottom:none}
+  .drow .k{color:var(--txt-2)} .drow .v{font-weight:600;color:var(--ink-soft);font-family:'IBM Plex Mono';font-size:12.5px}
+  .drow.total{border-top:2px solid var(--border);border-bottom:none;margin-top:4px;padding-top:11px}
+  .drow.total .k{font-weight:600;color:var(--ink-soft)} .drow.total .v{font-size:15px}
+  .v-em{color:var(--em-dk)!important}
+  .msg-log{margin-top:6px}
+  .msg-log .ml{font-size:12px;color:var(--txt-2);padding:7px 0;border-bottom:1px dashed var(--border-soft);display:flex;gap:8px;align-items:flex-start}
+  .msg-log .ml svg{width:14px;height:14px;stroke:var(--em);flex-shrink:0;margin-top:2px}
+  .detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--border-soft)}
+  .btn{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 15px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--txt);cursor:pointer;transition:background .14s,border-color .14s}
+  .btn svg{width:15px;height:15px;stroke:currentColor}
+  .btn:hover{background:#FAFBFC;border-color:#D6DAE0}
+  .btn-pri{background:var(--em);border-color:var(--em);color:#fff}
+  .btn-pri:hover{background:var(--em-dk);border-color:var(--em-dk)}
+  .empty{padding:46px 20px;text-align:center;color:var(--txt-3);font-size:13px}
+  .empty svg{width:30px;height:30px;stroke:var(--txt-3);margin-bottom:10px;opacity:.6}
+
+  /* ── CHAT ────────────────────────────────── */
+  .chat-wrap{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:var(--card)}
+  .chat-hd{padding:15px 20px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:13px;background:linear-gradient(180deg,#FBFCFD,#fff)}
+  .chat-hd .gi{width:42px;height:42px;border-radius:11px;background:var(--ink);color:#8FE3C2;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .chat-hd .gi svg{width:21px;height:21px;stroke:#8FE3C2}
+  .chat-hd h3{font-size:15px;font-weight:600;color:var(--ink-soft)}
+  .chat-hd .sub{font-size:11.5px;color:var(--txt-2);margin-top:2px;display:flex;align-items:center;gap:6px}
+  .chat-info{margin-left:auto;font-size:11px;color:var(--em-dk);background:var(--em-bg);padding:5px 11px;border-radius:8px;font-weight:600;max-width:230px;text-align:right;line-height:1.4}
+  .chat-body{padding:20px;background:
+    radial-gradient(circle at 1px 1px,#E7E9ED 1px,transparent 0);
+    background-size:22px 22px;background-color:#FAFBFC}
+  .chat-day{text-align:center;margin:6px 0 16px}
+  .chat-day span{background:#E7EBF0;color:var(--txt-2);font-size:11px;font-weight:600;padding:3px 12px;border-radius:8px}
+  /* broadcast */
+  .bc{max-width:600px;margin:0 auto 16px;background:#fff;border:1px solid var(--border);border-left:3px solid var(--em);border-radius:11px;padding:13px 16px;box-shadow:var(--shadow)}
+  .bc-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .bc-hd .bi{width:22px;height:22px;border-radius:6px;background:var(--em-bg);display:flex;align-items:center;justify-content:center}
+  .bc-hd .bi svg{width:13px;height:13px;stroke:var(--em-dk)}
+  .bc-hd b{font-size:12.5px;font-weight:600;color:var(--em-dk)}
+  .bc-hd .tag{font-size:10.5px;color:var(--txt-3);background:#F1F3F6;padding:2px 7px;border-radius:6px;font-weight:600}
+  .bc-hd time{margin-left:auto;font-size:11px;color:var(--txt-3);font-family:'IBM Plex Mono'}
+  .bc p{font-size:13px;color:var(--txt);line-height:1.55}
+  /* direct bot msg */
+  .row{display:flex;gap:10px;margin-bottom:14px;max-width:78%}
+  .row.right{margin-left:auto;flex-direction:row-reverse}
+  .row .ava{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff}
+  .bub{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.5;box-shadow:var(--shadow)}
+  .bub .nm{font-size:11.5px;font-weight:600;margin-bottom:3px}
+  .bub time{display:block;font-size:10.5px;color:var(--txt-3);margin-top:5px;font-family:'IBM Plex Mono'}
+  .bub .tag-you{font-weight:600;color:var(--blue-dk)}
+  .bot .bub{background:#fff;border:1px solid var(--border);border-top-left-radius:4px}
+  .bot .bub .nm{color:var(--em-dk)}
+  .cli .bub{background:#fff;border:1px solid var(--border);border-top-left-radius:4px}
+  .cli .bub .nm{color:var(--ink-soft)}
+  .op .bub{background:var(--ink);color:#E4EAF2;border-top-right-radius:4px}
+  .op .bub .nm{color:#8FE3C2}
+  .op .bub time{color:#7E8BA0}
+  .pay .bub{background:#FFFDF8;border:1px solid #F0DFBE;border-top-left-radius:4px}
+  .pay .bub .nm{color:var(--amber-dk)}
+  .read{color:var(--blue);font-weight:600}
+
+  /* ── FINANCE ─────────────────────────────── */
+  .fin-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}
+  .ftable{width:100%;border-collapse:collapse}
+  .ftable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--txt-3);font-weight:600;padding:0 16px 11px}
+  .ftable th.r,.ftable td.r{text-align:right}
+  .ftable td{padding:12px 16px;border-top:1px solid var(--border-soft);font-size:13px}
+  .ftable .mono{font-size:12.5px}
+  .ftable tfoot td{border-top:2px solid var(--border);font-weight:600;color:var(--ink-soft)}
+  .sumcard{padding:20px}
+  .sumcard h4{font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:16px}
+  .sumrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--border-soft);font-size:13px}
+  .sumrow .k{color:var(--txt-2)} .sumrow .v{font-weight:600;font-family:'IBM Plex Mono';font-size:12.5px;color:var(--ink-soft)}
+  .sumrow.big{border-top:2px solid var(--border);border-bottom:none;margin-top:6px;padding-top:13px}
+  .sumrow.big .k{font-weight:600;color:var(--ink-soft)} .sumrow.big .v{font-size:18px;color:var(--em-dk)}
+
+  /* ── ATTENTION ───────────────────────────── */
+  .att-card{display:flex;gap:14px;padding:16px 18px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px;align-items:flex-start}
+  .att-card.red{border-left:3px solid var(--red)} .att-card.amber{border-left:3px solid var(--amber)} .att-card.blue{border-left:3px solid var(--blue)}
+  .att-ico{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .att-ico svg{width:19px;height:19px}
+  .att-body{flex:1}
+  .att-body .t{font-size:13.5px;font-weight:600;color:var(--ink-soft);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .att-body .d{font-size:12.5px;color:var(--txt-2);margin-top:4px;line-height:1.5}
+  .att-body .quote{font-size:12.5px;color:var(--txt);background:#F6F7F9;border-radius:8px;padding:8px 12px;margin-top:9px;border:1px solid var(--border-soft);font-style:italic}
+  .att-act{display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+  .resolved{opacity:.62}
+  .resolved .att-ico{background:var(--em-bg)} .resolved .att-ico svg{stroke:var(--em-dk)}
+
+  .note{font-size:12px;color:var(--txt-2);background:var(--blue-bg);border:1px solid #CBDCFB;color:var(--blue-dk);padding:11px 15px;border-radius:11px;display:flex;gap:10px;align-items:flex-start;margin-bottom:18px}
+  .note svg{width:17px;height:17px;stroke:var(--blue-dk);flex-shrink:0;margin-top:1px}
+  @media(max-width:1080px){.metrics{grid-template-columns:repeat(2,1fr)}.group-grid{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.fin-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17a2 2 0 0 1-2-2v-2.5a2 2 0 0 1 .5-1.3L6 8h12l2.5 3.2a2 2 0 0 1 .5 1.3V15a2 2 0 0 1-2 2M7 17v2M17 17v2M7 12h10"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Auto<span>Track</span> AZ</div>
+        <div class="brand-sub">İdxal idarəetmə platforması</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Əsas</div>
+      <div class="nav-item active" data-view="dash">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        İdarə paneli
+      </div>
+      <div class="nav-item" data-view="groups">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        Qrup sifarişləri
+      </div>
+      <div class="nav-item" data-view="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.3 9 9 0 0 1-3.8-.8L3 20l1.3-3.9A8.5 8.5 0 0 1 12 3.2a8.38 8.38 0 0 1 9 8.3z"/></svg>
+        Qrup söhbəti
+      </div>
+      <div class="nav-item" data-view="finance">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+        Maliyyə
+      </div>
+
+      <div class="nav-label" style="margin-top:10px">İdarəetmə</div>
+      <div class="nav-item" data-view="attn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        Diqqət tələb edir
+        <span class="nav-badge">4</span>
+      </div>
+    </nav>
+
+    <div class="side-foot">
+      <div class="company-chip">
+        <div class="company-logo">EA</div>
+        <div class="company-meta">
+          <b>Elvin Auto İdxal</b>
+          <span>Baş operator</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="crumb" id="crumb">Ana səhifə</div>
+        <h1 id="page-title">İdarə paneli</h1>
+      </div>
+      <div class="demo-pill">Nümunə (Demo)</div>
+      <div class="topbar-user">
+        <div class="ava">EA</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ─── DASHBOARD ─── -->
+      <section class="view active" id="view-dash">
+        <div class="metrics">
+          <div class="metric">
+            <div class="ico ico-em"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5"/></svg></div>
+            <div class="lbl">Aktiv qruplar</div>
+            <div class="val">3</div>
+            <div class="sub">1 qrup yığılır</div>
+          </div>
+          <div class="metric">
+            <div class="ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17a2 2 0 0 1-2-2v-2.5a2 2 0 0 1 .5-1.3L6 8h12l2.5 3.2a2 2 0 0 1 .5 1.3V15a2 2 0 0 1-2 2M7 17v2M17 17v2"/></svg></div>
+            <div class="lbl">Yoldakı avtomobillər</div>
+            <div class="val">13</div>
+            <div class="sub">3 təmirdə, 5 gömrükdə</div>
+          </div>
+          <div class="metric">
+            <div class="ico ico-amber"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <div class="lbl">Gözləyən ödənişlər</div>
+            <div class="val">24 140 ₼</div>
+            <div class="sub">4 qaimə açıqdır</div>
+          </div>
+          <div class="metric">
+            <div class="ico ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div class="lbl">Bu ay təhvil verilən</div>
+            <div class="val">7</div>
+            <div class="sub">2-si bu həftə</div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <div>
+            <h2>Aktiv qruplar</h2>
+            <p>Hər qrup bir konteyner = bir neçə müştərinin avtomobili</p>
+          </div>
+        </div>
+        <div class="group-grid">
+          <div class="gcard" onclick="goGroup()">
+            <div class="gtop">
+              <div>
+                <h3>İyun Konteyneri №14</h3>
+                <div class="route"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/></svg> Baltimor → Ələt limanı</div>
+              </div>
+              <span class="pill p-blue dot">Gömrükdə</span>
+            </div>
+            <div class="ava-stack">
+              <span class="a" style="background:#0E9F6E">AH</span>
+              <span class="a" style="background:#2563EB">NR</span>
+              <span class="a" style="background:#C2710B">VM</span>
+              <span class="a" style="background:#6D34D6">LN</span>
+              <span class="a" style="background:#D23B3B">RƏ</span>
+            </div>
+            <div class="gbar"><i style="width:62%"></i></div>
+            <div class="gfoot"><span><b>5</b> avtomobil</span><span>Mərhələ <b>4/6</b></span></div>
+          </div>
+
+          <div class="gcard" onclick="alert('Demo: İyul Konteyneri hələ yığılır — 6 yerdən 2-si tutulub.')">
+            <div class="gtop">
+              <div>
+                <h3>İyul Konteyneri №15</h3>
+                <div class="route"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/></svg> ABŞ hərracları</div>
+              </div>
+              <span class="pill p-amber dot">Yığılır</span>
+            </div>
+            <div class="ava-stack">
+              <span class="a" style="background:#0E9F6E">SM</span>
+              <span class="a" style="background:#2563EB">KB</span>
+              <span class="a more">+4 yer</span>
+            </div>
+            <div class="gbar"><i style="width:16%;background:#C2710B"></i></div>
+            <div class="gfoot"><span><b>2/6</b> avtomobil</span><span>Hərrac mərhələsi</span></div>
+          </div>
+
+          <div class="gcard" onclick="alert('Demo: May Konteyneri tamamlanıb — bütün 6 avtomobil təhvil verilib.')">
+            <div class="gtop">
+              <div>
+                <h3>May Konteyneri №13</h3>
+                <div class="route"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/></svg> Nyu-York → Ələt limanı</div>
+              </div>
+              <span class="pill p-em">Tamamlandı</span>
+            </div>
+            <div class="ava-stack">
+              <span class="a" style="background:#0E9F6E">FH</span>
+              <span class="a" style="background:#2563EB">OT</span>
+              <span class="a" style="background:#C2710B">GS</span>
+              <span class="a more">+3</span>
+            </div>
+            <div class="gbar"><i style="width:100%"></i></div>
+            <div class="gfoot"><span><b>6</b> avtomobil</span><span>Mənfəət <b>9 920 $</b></span></div>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <div><h2>Son fəaliyyət</h2><p>Sistem tərəfindən avtomatik qeydə alınıb</p></div>
+        </div>
+        <div class="feed">
+          <div class="feed-row">
+            <div class="feed-dot ico-em"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="feed-txt"><b>Anar Hüseynov</b> — Toyota Camry gömrükdən keçdi, təmirə yönləndirildi. Müştəriyə avtomatik bildiriş göndərildi.</div>
+            <div class="feed-time">09:14</div>
+          </div>
+          <div class="feed-row">
+            <div class="feed-dot ico-em"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div class="feed-txt"><b>Leyla Nəbiyeva</b> — Lexus ES gömrükdən keçdi. Qrup söhbətində elan olundu.</div>
+            <div class="feed-time">09:15</div>
+          </div>
+          <div class="feed-row">
+            <div class="feed-dot ico-amber"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <div class="feed-txt"><b>Vüsal Məmmədov</b> — ödəniş xatırlatması göndərildi (qalıq <b>6 120 ₼</b>, son tarix 9 İyun).</div>
+            <div class="feed-time">10:05</div>
+          </div>
+          <div class="feed-row">
+            <div class="feed-dot ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4m0 16v-4m4-4h4M4 12h4"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div class="feed-txt"><b>Rauf Əliyev</b> — rəng dəyişmə sorğusu operatora yönləndirildi (avtomatik cavablandırıla bilmədi).</div>
+            <div class="feed-time">10:48</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── GROUP ORDERS ─── -->
+      <section class="view" id="view-groups">
+        <div class="card" style="padding:20px 22px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+            <div>
+              <div style="display:flex;align-items:center;gap:11px">
+                <h2 style="font-size:18px;font-weight:600;color:var(--ink-soft)">İyun Konteyneri №14</h2>
+                <span class="pill p-blue dot">Gömrük mərhələsi</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--txt-2);margin-top:7px;display:flex;gap:18px;flex-wrap:wrap">
+                <span>Konteyner: <b class="mono" style="color:var(--txt)">MSCU-7841290</b></span>
+                <span>Marşrut: <b style="color:var(--txt)">Baltimor → Ələt limanı</b></span>
+                <span>Müştəri: <b style="color:var(--txt)">5 nəfər</b></span>
+                <span>Limanına çatma: <b style="color:var(--txt)">1 İyun</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:22px">
+            <div class="dsub">Qrupun ümumi yolu</div>
+            <div class="tracker">
+              <div class="tstep"><div class="tdot done"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></div><div class="tlbl done">Hərracda alındı</div></div>
+              <div class="tline done"></div>
+              <div class="tstep"><div class="tdot done"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></div><div class="tlbl done">Daşınma</div></div>
+              <div class="tline done"></div>
+              <div class="tstep"><div class="tdot done"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg></div><div class="tlbl done">Limanda</div></div>
+              <div class="tline done"></div>
+              <div class="tstep"><div class="tdot active">4</div><div class="tlbl active">Gömrük</div></div>
+              <div class="tline"></div>
+              <div class="tstep"><div class="tdot">5</div><div class="tlbl">Təmir</div></div>
+              <div class="tline"></div>
+              <div class="tstep"><div class="tdot">6</div><div class="tlbl">Çatdırılma</div></div>
+            </div>
+            <p style="font-size:12px;color:var(--txt-2);margin-top:14px;background:#FAFBFC;border:1px solid var(--border-soft);border-radius:9px;padding:10px 13px">
+              <b style="color:var(--ink-soft)">Qeyd:</b> Qrup limana birlikdə çatır, lakin gömrük və təmir hər avtomobil üçün ayrıca gedir. Hər avtomobil keçdikcə sahibinə avtomatik bildiriş göndərilir.
+            </p>
+          </div>
+        </div>
+
+        <div class="sec-head">
+          <div><h2>Qrupdakı avtomobillər</h2><p>Sətrə klikləyin — tam detalları görün</p></div>
+        </div>
+        <div class="card" style="padding:6px 8px 10px">
+          <table class="otable">
+            <thead><tr><th>Müştəri</th><th>Avtomobil</th><th>Zədə</th><th>Status</th><th>Ödəniş</th><th style="text-align:right">Mənfəət</th></tr></thead>
+            <tbody id="car-rows"></tbody>
+          </table>
+        </div>
+
+        <div id="detail-slot"></div>
+      </section>
+
+      <!-- ─── CHAT ─── -->
+      <section class="view" id="view-chat">
+        <div class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>Bu söhbət sizin <b>WhatsApp qrupunu əvəz edir</b>. Bütün mərhələ yenilikləri (liman, gömrük, təmir, ödəniş) avtomatik paylaşılır. Sistem cavablandıra bilmədiyi sualları operatora yönləndirir.</div>
+        </div>
+
+        <div class="chat-wrap">
+          <div class="chat-hd">
+            <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5"/></svg></div>
+            <div>
+              <h3>İyun Konteyneri №14 — Qrup söhbəti</h3>
+              <div class="sub">5 müştəri · 1 operator · AutoTrack Bot</div>
+            </div>
+            <div class="chat-info">⚡ 3 avtomatik yenilik bu gün göndərildi</div>
+          </div>
+
+          <div class="chat-body">
+            <div class="chat-day"><span>2 gün əvvəl</span></div>
+
+            <div class="bc">
+              <div class="bc-hd"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 17h14M6 8h12l2.5 3.2a2 2 0 0 1 .5 1.3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2 2 0 0 1 .5-1.3L6 8z"/></svg></div><b>AutoTrack Bot</b><span class="tag">Hamıya elan</span><time>14:20</time></div>
+              <p>📦 <b>İyun Konteyneri №14</b> — konteyner ABŞ-dan (Baltimor limanı) yola düşdü. Bütün 5 avtomobil eyni konteynerdədir. Təxmini Bakıya çatma: <b>14–16 gün</b>. Yeniliklər bu söhbətdə paylaşılacaq.</p>
+            </div>
+
+            <div class="chat-day"><span>Dünən</span></div>
+
+            <div class="bc">
+              <div class="bc-hd"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v6zM18 8h2.5L23 11v2a1 1 0 0 1-1 1h-1"/><circle cx="7" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg></div><b>AutoTrack Bot</b><span class="tag">Hamıya elan</span><time>16:48</time></div>
+              <p>🚢 Yenilik: Konteyner <b>Bakı limanına (Ələt)</b> çatdı! Sənədlər gömrüyə təqdim olundu. Hər avtomobil gömrükdən keçdikcə sahibinə ayrıca bildiriş göndəriləcək. Proses adətən <b>3–5 iş günü</b> çəkir.</p>
+            </div>
+
+            <div class="chat-day"><span>Bu gün</span></div>
+
+            <div class="row bot">
+              <div class="ava" style="background:#0E9F6E">AT</div>
+              <div class="bub">
+                <div class="nm">AutoTrack Bot</div>
+                ✅ <span class="tag-you">@Anar Hüseynov</span> — Toyota Camry-niz gömrükdən uğurla keçdi! Usta emalatxanasına yönləndirildi. Təxmini hazır olma müddəti: <b>4–5 gün</b>.
+                <time>09:14 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row bot">
+              <div class="ava" style="background:#0E9F6E">AT</div>
+              <div class="bub">
+                <div class="nm">AutoTrack Bot</div>
+                ✅ <span class="tag-you">@Leyla Nəbiyeva</span> — Lexus ES-iniz gömrükdən keçdi! Təmirə göndərildi. Təxmini hazır olma: <b>5–6 gün</b>.
+                <time>09:15 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row cli">
+              <div class="ava" style="background:#2563EB">NR</div>
+              <div class="bub">
+                <div class="nm">Nigar Rəsulova</div>
+                Salam, mənim Honda-m da bu gün gömrükdən keçəcək?
+                <time>09:32</time>
+              </div>
+            </div>
+
+            <div class="row bot">
+              <div class="ava" style="background:#0E9F6E">AT</div>
+              <div class="bub">
+                <div class="nm">AutoTrack Bot</div>
+                Salam Nigar xanım! Honda Accord-unuz növbədədir, ehtimal ki <b>sabah</b> gömrükdən keçəcək. Dəqiq məlumat olan kimi sizə dərhal bildirəcəyik 🔄
+                <time>09:33 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row pay">
+              <div class="ava" style="background:#C2710B">AT</div>
+              <div class="bub">
+                <div class="nm">AutoTrack Bot · Ödəniş xatırlatması</div>
+                💳 <span style="font-weight:600;color:var(--amber-dk)">@Vüsal Məmmədov</span> — Mercedes C200 üzrə qalıq ödəniş: <b>6 120 ₼</b>. Son tarix: <b>9 İyun</b>. Ətraflı qaimə Telegram-a göndərildi. Ödəniş tamamlanmadan avtomobil təhvil verilə bilməz.
+                <time>10:05 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row cli">
+              <div class="ava" style="background:#D23B3B">RƏ</div>
+              <div class="bub">
+                <div class="nm">Rauf Əliyev</div>
+                Mən maşının rəngini dəyişdirmək istəyirəm, mümkündürmü?
+                <time>10:47</time>
+              </div>
+            </div>
+
+            <div class="row bot">
+              <div class="ava" style="background:#0E9F6E">AT</div>
+              <div class="bub">
+                <div class="nm">AutoTrack Bot</div>
+                Salam Rauf bəy! Bu sualı operatorumuza yönləndirdik 🔄 Qısa zamanda sizinlə əlaqə saxlanılacaq.
+                <time>10:48 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row op right">
+              <div class="ava" style="background:#1C3148;color:#8FE3C2">EL</div>
+              <div class="bub">
+                <div class="nm">Operator · Elvin</div>
+                Salam Rauf bəy! Rəng dəyişdirilməsi mümkündür — boya işi əlavə <b>850–1 200 ₼</b> təşkil edir. Detalları danışmaq üçün sizə zəng edə bilərəm?
+                <time>11:20 · <span class="read">Oxundu ✓✓</span></time>
+              </div>
+            </div>
+
+            <div class="row cli">
+              <div class="ava" style="background:#0E9F6E">AH</div>
+              <div class="bub">
+                <div class="nm">Anar Hüseynov</div>
+                Çox sağ olun, belə hər şeydən xəbərdar olmaq çox rahatdır 👍
+                <time>11:25</time>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── FINANCE ─── -->
+      <section class="view" id="view-finance">
+        <div class="sec-head" style="margin-top:4px">
+          <div><h2>İyun Konteyneri №14 — maliyyə</h2><p>Hər avtomobil üzrə xərc və şirkət mənfəəti (USD)</p></div>
+        </div>
+        <div class="fin-grid">
+          <div class="card" style="padding:6px 8px 10px">
+            <table class="ftable">
+              <thead><tr><th>Müştəri / avtomobil</th><th class="r">Maya dəyəri</th><th class="r">Xidmət haqqı</th><th class="r">Mənfəət</th></tr></thead>
+              <tbody>
+                <tr><td><b>Anar H.</b> — Toyota Camry</td><td class="r mono">7 400 $</td><td class="r mono">900 $</td><td class="r mono" style="color:var(--em-dk);font-weight:600">+1 100 $</td></tr>
+                <tr><td><b>Nigar R.</b> — Honda Accord</td><td class="r mono">6 500 $</td><td class="r mono">800 $</td><td class="r mono" style="color:var(--em-dk);font-weight:600">+950 $</td></tr>
+                <tr><td><b>Vüsal M.</b> — Mercedes C200</td><td class="r mono">11 300 $</td><td class="r mono">1 200 $</td><td class="r mono" style="color:var(--em-dk);font-weight:600">+1 400 $</td></tr>
+                <tr><td><b>Leyla N.</b> — Lexus ES</td><td class="r mono">8 800 $</td><td class="r mono">1 100 $</td><td class="r mono" style="color:var(--em-dk);font-weight:600">+1 300 $</td></tr>
+                <tr><td><b>Rauf Ə.</b> — Ford F-150</td><td class="r mono">9 100 $</td><td class="r mono">1 000 $</td><td class="r mono" style="color:var(--em-dk);font-weight:600">+1 200 $</td></tr>
+              </tbody>
+              <tfoot><tr><td>Qrup üzrə cəmi</td><td class="r mono">43 100 $</td><td class="r mono">5 000 $</td><td class="r mono" style="color:var(--em-dk)">+5 950 $</td></tr></tfoot>
+            </table>
+          </div>
+
+          <div class="card sumcard">
+            <h4>İyun ayı — ümumi nəticə</h4>
+            <div class="sumrow"><span class="k">Təhvil verilən avtomobil</span><span class="v">7</span></div>
+            <div class="sumrow"><span class="k">Yığılan gəlir</span><span class="v">58 400 $</span></div>
+            <div class="sumrow"><span class="k">Ümumi xərclər</span><span class="v">38 520 $</span></div>
+            <div class="sumrow"><span class="k">Gözləyən ödənişlər</span><span class="v" style="color:var(--amber-dk)">14 200 $</span></div>
+            <div class="sumrow big"><span class="k">Xalis mənfəət</span><span class="v">19 880 $</span></div>
+          </div>
+        </div>
+
+        <div class="sec-head"><div><h2>Ödəniş statusları</h2><p>İyun Konteyneri №14 üzrə müştəri ödənişləri (AZN)</p></div></div>
+        <div class="card" style="padding:6px 8px 10px">
+          <table class="ftable">
+            <thead><tr><th>Müştəri</th><th class="r">Ümumi məbləğ</th><th class="r">Ödənilib</th><th class="r">Qalıq</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><b>Anar Hüseynov</b></td><td class="r mono">14 110 ₼</td><td class="r mono">14 110 ₼</td><td class="r mono">0 ₼</td><td><span class="pill p-em">Tam ödənilib</span></td></tr>
+              <tr><td><b>Nigar Rəsulova</b></td><td class="r mono">12 410 ₼</td><td class="r mono">7 000 ₼</td><td class="r mono">5 410 ₼</td><td><span class="pill p-blue dot">Depozit ödənilib</span></td></tr>
+              <tr><td><b>Vüsal Məmmədov</b></td><td class="r mono">21 250 ₼</td><td class="r mono">15 130 ₼</td><td class="r mono" style="color:var(--red-dk)">6 120 ₼</td><td><span class="pill p-red dot">Ödəniş gecikir</span></td></tr>
+              <tr><td><b>Leyla Nəbiyeva</b></td><td class="r mono">16 830 ₼</td><td class="r mono">16 830 ₼</td><td class="r mono">0 ₼</td><td><span class="pill p-em">Tam ödənilib</span></td></tr>
+              <tr><td><b>Rauf Əliyev</b></td><td class="r mono">17 170 ₼</td><td class="r mono">9 000 ₼</td><td class="r mono">8 170 ₼</td><td><span class="pill p-blue dot">Depozit ödənilib</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ─── ATTENTION ─── -->
+      <section class="view" id="view-attn">
+        <div class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>Sistem avtomatik həll edə bilmədiyi halları buraya yığır. Hər səhər bu siyahını yoxlayın — qalan hər şey avtomatik işləyir. <b>Bu, sistemin səhv etdiyi yerləri gizlətmir, əksinə göstərir.</b></div>
+        </div>
+
+        <div class="att-card red">
+          <div class="att-ico" style="background:var(--red-bg)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--red-dk)"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div class="att-body">
+            <div class="t">Ödəniş gecikir <span class="pill p-red dot">Təcili</span></div>
+            <div class="d"><b>Vüsal Məmmədov</b> — Mercedes C200 üzrə qalıq <b>6 120 ₼</b> 2 gündür gözləyir. Avtomatik xatırlatma göndərilib, cavab yoxdur. Avtomobil gömrükdən keçib, ödəniş olmadan təhvil verilə bilməz.</div>
+          </div>
+          <div class="att-act">
+            <button class="btn btn-pri" onclick="sendPrompt('Vüsal Məmmədova Mercedes C200 üzrə 6120 manatlıq qalıq ödəniş üçün ikinci, daha ciddi xatırlatma mesajı yaz (Azərbaycan dilində)')">Xatırlatma göndər</button>
+            <button class="btn" onclick="alert('Demo: Vüsal Məmmədova birbaşa zəng — +994 50 xxx xx xx')">Zəng et</button>
+          </div>
+        </div>
+
+        <div class="att-card amber">
+          <div class="att-ico" style="background:var(--amber-bg)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--amber-dk)"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div class="att-body">
+            <div class="t">Gömrükdə gecikmə <span class="pill p-amber dot">Diqqət</span></div>
+            <div class="d"><b>Rauf Əliyev</b> — Ford F-150 <b>6 gündür</b> gömrükdədir (normal müddət 3–5 gün). Yoxlanılması tövsiyə olunur — əlavə sənəd tələb oluna bilər.</div>
+          </div>
+          <div class="att-act">
+            <button class="btn btn-pri" onclick="sendPrompt('Ford F-150 gömrükdə 6 gündür gözləyir. Gömrük gecikmələrinin adətən səbəbləri nələrdir və operator olaraq atmalı olduğum addımlar hansılardır?')">Yoxla</button>
+          </div>
+        </div>
+
+        <div class="att-card blue">
+          <div class="att-ico" style="background:var(--blue-bg)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--blue-dk)"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.3 9 9 0 0 1-3.8-.8L3 20l1.3-3.9A8.5 8.5 0 0 1 12 3.2a8.38 8.38 0 0 1 9 8.3z"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .2c0 1.7-2.5 2.3-2.5 2.3M12 15h.01"/></svg></div>
+          <div class="att-body">
+            <div class="t">Anlaşılmayan mesaj</div>
+            <div class="d">Sistem bu müştəri mesajını başa düşmədi və avtomatik cavab vermədi. Sizin cavabınız gözlənilir:</div>
+            <div class="quote">Nigar Rəsulova: "Bəs o sənəd məsələsi nə oldu, hə?"</div>
+          </div>
+          <div class="att-act">
+            <button class="btn btn-pri" onclick="sendPrompt('Müştəri Nigar Rəsulova qeyri-müəyyən sual verdi: \'Bəs o sənəd məsələsi nə oldu, hə?\'. Honda Accord-u gömrükdə növbədədir. Ona aydınlaşdırıcı, nəzakətli cavab yaz (Azərbaycan dilində).')">Cavab yaz</button>
+            <button class="btn" onclick="alert('Demo: söhbətə keç')">Söhbətə bax</button>
+          </div>
+        </div>
+
+        <div class="att-card resolved">
+          <div class="att-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="att-body">
+            <div class="t">Rəng dəyişdirmə sorğusu <span class="pill p-em">Həll olundu</span></div>
+            <div class="d"><b>Rauf Əliyev</b> rəng dəyişdirmə haqqında soruşdu — sistem operatora yönləndirdi, <b>Elvin</b> 11:20-də cavab verdi və qiymət təklif etdi (850–1 200 ₼).</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  const carData = {
+    anar:{nm:"Anar Hüseynov",ini:"AH",col:"#0E9F6E",car:"2021 Toyota Camry",vin:"4T1B11HK4MU012345",dmg:"Mexaniki",
+      stage:4,statusPill:'<span class="pill p-em">Təmirdə</span>',payPill:'<span class="pill p-em">Tam ödənilib</span>',profit:"+1 100 $",
+      auction:3100,ship:1500,customs:2600,repair:1100,fee:900,paidAzn:"14 110 ₼",balAzn:"0 ₼",container:"MSCU-7841290",
+      logs:["Hərracda alındı — qaimə göndərildi","Tam ödəniş alındı","Konteynerə yükləndi (Baltimor)","Limana çatdı — gömrüyə təqdim","Gömrükdən keçdi — təmirə yönləndi"]},
+    nigar:{nm:"Nigar Rəsulova",ini:"NR",col:"#2563EB",car:"2020 Honda Accord",vin:"1HGCV1F30LA012345",dmg:"Arxa hissə",
+      stage:3,statusPill:'<span class="pill p-blue dot">Gömrükdə (növbədə)</span>',payPill:'<span class="pill p-blue dot">Depozit</span>',profit:"+950 $",
+      auction:2800,ship:1500,customs:2200,repair:900,fee:800,paidAzn:"7 000 ₼",balAzn:"5 410 ₼",container:"MSCU-7841290",
+      logs:["Hərracda alındı — qaimə göndərildi","Depozit alındı (7 000 ₼)","Konteynerə yükləndi (Baltimor)","Limana çatdı — gömrük növbəsində"]},
+    vusal:{nm:"Vüsal Məmmədov",ini:"VM",col:"#C2710B",car:"2020 Mercedes C200",vin:"55SWF8DB0LU012345",dmg:"Ön hissə",
+      stage:3,statusPill:'<span class="pill p-blue dot">Gömrükdə (növbədə)</span>',payPill:'<span class="pill p-red dot">Ödəniş gecikir</span>',profit:"+1 400 $",
+      auction:5200,ship:1500,customs:4100,repair:1400,fee:1200,paidAzn:"15 130 ₼",balAzn:"6 120 ₼",container:"MSCU-7841290",
+      logs:["Hərracda alındı — qaimə göndərildi","Depozit alındı","Konteynerə yükləndi (Baltimor)","Limana çatdı — gömrük növbəsində","⚠ Qalıq ödəniş gecikir (6 120 ₼)"]},
+    leyla:{nm:"Leyla Nəbiyeva",ini:"LN",col:"#6D34D6",car:"2019 Lexus ES",vin:"58ABZ1B17KU012345",dmg:"Su basması",
+      stage:4,statusPill:'<span class="pill p-em">Təmirdə</span>',payPill:'<span class="pill p-em">Tam ödənilib</span>',profit:"+1 300 $",
+      auction:4100,ship:1500,customs:3200,repair:1500,fee:1100,paidAzn:"16 830 ₼",balAzn:"0 ₼",container:"MSCU-7841290",
+      logs:["Hərracda alındı — qaimə göndərildi","Tam ödəniş alındı","Konteynerə yükləndi (Baltimor)","Limana çatdı — gömrüyə təqdim","Gömrükdən keçdi — təmirə yönləndi"]},
+    rauf:{nm:"Rauf Əliyev",ini:"RƏ",col:"#D23B3B",car:"2020 Ford F-150",vin:"1FTEW1EP0LF012345",dmg:"Aşma",
+      stage:3,statusPill:'<span class="pill p-amber dot">Gömrükdə (gecikir)</span>',payPill:'<span class="pill p-blue dot">Depozit</span>',profit:"+1 200 $",
+      auction:3500,ship:1800,customs:3800,repair:1200,fee:1000,paidAzn:"9 000 ₼",balAzn:"8 170 ₼",container:"MSCU-7841290",
+      logs:["Hərracda alındı — qaimə göndərildi","Depozit alındı","Konteynerə yükləndi (Baltimor)","Limana çatdı","⚠ Gömrükdə 6 gündür — yoxlanılmalı"]},
+  };
+  const order=["anar","nigar","vusal","leyla","rauf"];
+  const stageNames=["Hərracda alındı","Daşınma","Limanda","Gömrük","Təmir","Çatdırılma"];
+
+  function renderRows(){
+    document.getElementById("car-rows").innerHTML=order.map(id=>{
+      const c=carData[id];
+      return `<tr class="orow" data-id="${id}" onclick="selectCar('${id}')">
+        <td><div class="cust"><div class="ava" style="background:${c.col}">${c.ini}</div><div><b>${c.nm}</b><span>Müştəri</span></div></div></td>
+        <td class="car-cell"><b>${c.car}</b><span class="mono">VİN ···${c.vin.slice(-5)}</span></td>
+        <td><span class="pill p-gray">${c.dmg}</span></td>
+        <td>${c.statusPill}</td>
+        <td>${c.payPill}</td>
+        <td style="text-align:right"><span class="mono" style="color:var(--em-dk);font-weight:600">${c.profit}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function tracker(stage){
+    let h='<div class="tracker">';
+    for(let i=0;i<6;i++){
+      const done=i<stage, active=i===stage;
+      const dotCls=done?"done":active?"active":"";
+      const inner=done?'<svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5"/></svg>':(i+1);
+      const lblCls=done?"done":active?"active":"";
+      h+=`<div class="tstep"><div class="tdot ${dotCls}">${inner}</div><div class="tlbl ${lblCls}">${stageNames[i]}</div></div>`;
+      if(i<5) h+=`<div class="tline ${i<stage?"done":""}"></div>`;
+    }
+    return h+'</div>';
+  }
+
+  function selectCar(id){
+    const c=carData[id];
+    document.querySelectorAll(".orow").forEach(r=>r.classList.toggle("sel",r.dataset.id===id));
+    const total=c.auction+c.ship+c.customs+c.repair+c.fee;
+    const slot=document.getElementById("detail-slot");
+    slot.innerHTML=`
+      <div class="detail">
+        <div class="detail-hd">
+          <div>
+            <h3>${c.car}</h3>
+            <div class="meta">
+              <span>Müştəri: <b>${c.nm}</b></span>
+              <span>VİN: <b class="mono">${c.vin}</b></span>
+              <span>Zədə: <b>${c.dmg}</b></span>
+              <span>Konteyner: <b class="mono">${c.container}</b></span>
+            </div>
+          </div>
+          ${c.statusPill}
+        </div>
+        <div class="detail-body">
+          <div class="dsub">Bu avtomobilin yolu</div>
+          ${tracker(c.stage)}
+          <div class="detail-grid">
+            <div>
+              <div class="dsub">Xərc bölgüsü (maya dəyəri)</div>
+              <div class="drow"><span class="k">Hərrac qiyməti</span><span class="v">${c.auction.toLocaleString()} $</span></div>
+              <div class="drow"><span class="k">Daşınma</span><span class="v">${c.ship.toLocaleString()} $</span></div>
+              <div class="drow"><span class="k">Gömrük (Azərbaycan)</span><span class="v">${c.customs.toLocaleString()} $</span></div>
+              <div class="drow"><span class="k">Təmir (təxmini)</span><span class="v">${c.repair.toLocaleString()} $</span></div>
+              <div class="drow"><span class="k">Xidmət haqqı</span><span class="v">${c.fee.toLocaleString()} $</span></div>
+              <div class="drow total"><span class="k">Müştəriyə ümumi</span><span class="v">${total.toLocaleString()} $</span></div>
+            </div>
+            <div>
+              <div class="dsub">Ödəniş və daşınma</div>
+              <div class="drow"><span class="k">Ödənilib</span><span class="v">${c.paidAzn}</span></div>
+              <div class="drow"><span class="k">Qalıq borc</span><span class="v">${c.balAzn}</span></div>
+              <div class="drow"><span class="k">Şirkət mənfəəti</span><span class="v v-em">${c.profit}</span></div>
+              <div class="dsub" style="margin-top:18px">Avtomatik göndərilən bildirişlər</div>
+              <div class="msg-log">
+                ${c.logs.map(l=>`<div class="ml"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>${l}</div>`).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn btn-pri" onclick="sendPrompt('${c.nm} üçün ${c.car} avtomobilini növbəti mərhələyə keçir və müştəriyə göndəriləcək yenilik mesajını Azərbaycan dilində yaz.')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Növbəti mərhələyə keçir
+            </button>
+            <button class="btn" onclick="sendPrompt('${c.nm} üçün ${c.car} avtomobili üzrə ödəniş qaiməsi hazırla.')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Qaimə hazırla
+            </button>
+            <button class="btn" onclick="sendPrompt('Konteyner ${c.container} üzrə daşınma statusunu yoxla.')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Konteyneri izlə
+            </button>
+          </div>
+        </div>
+      </div>`;
+    slot.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  const titles={dash:["Ana səhifə","İdarə paneli"],groups:["Qrup sifarişləri","İyun Konteyneri №14"],
+    chat:["Ünsiyyət","Qrup söhbəti"],finance:["Hesabatlar","Maliyyə"],attn:["İdarəetmə","Diqqət tələb edir"]};
+  function switchView(v){
+    document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===v));
+    document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+    document.getElementById("crumb").textContent=titles[v][0];
+    document.getElementById("page-title").textContent=titles[v][1];
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-item").forEach(n=>n.addEventListener("click",()=>switchView(n.dataset.view)));
+  function goGroup(){switchView("groups");}
+
+  renderRows();
+  selectCar("anar");
+</script>
+</body>
+</html>
